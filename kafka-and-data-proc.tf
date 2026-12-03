@@ -13,7 +13,7 @@ locals {
   # The following settings are predefined. Change them only if necessary.
   network_name          = "dataproc-network" # Name of the network
   nat_name              = "dataproc-nat" # Name of the NAT gateway
-  subnet_name           = "dataproc-subnet-b" # Name of the subnet
+  subnet_name           = "dataproc-subnet" # Name of the subnet
   sa_name               = "dataproc-sa" # Name of the service account
   sa_bucket             = "bucket-sa" # Name of the service account for managing the Object Storage bucket 
   bucket_name           = "dataproc-bucket-8097865" # Name of the Object Storage bucket
@@ -45,10 +45,10 @@ resource "yandex_vpc_route_table" "dataproc_rt" {
   }
 }
 
-resource "yandex_vpc_subnet" "dataproc_subnet_b" {
+resource "yandex_vpc_subnet" "dataproc_subnet" {
   description    = "Subnet for Yandex Data Processing and Managed Service for Apache Kafka®"
   name           = local.subnet_name
-  zone           = "ru-central1-b"
+  zone           = "ru-central1-a"
   network_id     = yandex_vpc_network.dataproc_network.id
   v4_cidr_blocks = ["10.140.0.0/24"]
   route_table_id = yandex_vpc_route_table.dataproc_rt.id
@@ -163,7 +163,7 @@ resource "yandex_dataproc_cluster" "dataproc_cluster" {
   security_group_ids = [yandex_vpc_security_group.dataproc_security_group.id]
   name               = local.dataproc_cluster_name
   service_account_id = yandex_iam_service_account.dataproc_sa.id
-  zone_id            = "ru-central1-b"
+  zone_id            = "ru-central1-a"
   ui_proxy           = true
 
   cluster_config {
@@ -182,7 +182,7 @@ resource "yandex_dataproc_cluster" "dataproc_cluster" {
         disk_type_id       = "network-hdd"
         disk_size          = 20 # GB
       }
-      subnet_id        = yandex_vpc_subnet.dataproc_subnet_b.id
+      subnet_id        = yandex_vpc_subnet.dataproc_subnet.id
       hosts_count      = 1
     }
 
@@ -194,7 +194,7 @@ resource "yandex_dataproc_cluster" "dataproc_cluster" {
         disk_type_id       = "network-hdd"
         disk_size          = 20 # GB
       }
-      subnet_id   = yandex_vpc_subnet.dataproc_subnet_b.id
+      subnet_id   = yandex_vpc_subnet.dataproc_subnet.id
       hosts_count = 1
     }
 
@@ -206,7 +206,7 @@ resource "yandex_dataproc_cluster" "dataproc_cluster" {
         disk_type_id       = "network-hdd"
         disk_size          = 20 # GB
       }
-      subnet_id   = yandex_vpc_subnet.dataproc_subnet_b.id
+      subnet_id   = yandex_vpc_subnet.dataproc_subnet.id
       hosts_count = 1
     }
   }
@@ -231,7 +231,7 @@ resource "yandex_mdb_kafka_cluster" "kafka_cluster" {
     }
 
     zones = [
-      "ru-central1-b"
+      "ru-central1-a"
     ]
   }
 }
